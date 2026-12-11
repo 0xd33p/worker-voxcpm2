@@ -1,4 +1,4 @@
-name: CI | Build Worker
+name: CI | Test Worker
 
 on:
   push:
@@ -54,6 +54,7 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Build and push the CI image
+        id: build
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -61,3 +62,10 @@ jobs:
           tags: ${{ steps.tag.outputs.image }}
           build-args: |
             VOXCPM_MODELS=openbmb/VoxCPM2
+
+      - name: Run .runpod/tests.json on a temporary endpoint
+        uses: runpod-workers/worker-github_runner/test-image@757ffa21a01a55d9fa9bbf8d1adc4f4b2135c3e9
+        with:
+          image: ${{ steps.tag.outputs.image }}@${{ steps.build.outputs.digest }}
+          runpod-api-key: ${{ secrets.RUNPOD_API_KEY }}
+          handler: /rp_handler.py

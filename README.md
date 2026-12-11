@@ -19,7 +19,7 @@ Unlike transcription, the result here is a binary audio file, so it cannot trave
 | `prompt_audio` | str | URL of prompt audio for hi-fi cloning |
 | `prompt_audio_base64` | str | Base64-encoded prompt audio. XOR with `prompt_audio` |
 | `prompt_text` | str | Exact transcript of the prompt audio. Required with prompt audio, rejected without it |
-| `output_upload_url` | str (required) | Presigned PUT URL for a `audio/wav` object. The worker uploads the result wav here |
+| `output_upload_url` | str | Presigned PUT URL for a `audio/wav` object. The worker uploads the result wav here. If omitted, the wav is returned inline as `audio_base64` (only for short outputs; encoded size capped at 8MB) |
 
 Output metadata:
 
@@ -98,7 +98,7 @@ uv run --no-project --with boto3 --with requests \
 ## Deploy
 
 1. Create a private GitHub repo from this folder. Settings → Actions → General → allow Actions to create/approve pull requests.
-2. Add secrets `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN` and variables `DOCKERHUB_REPO`, `DOCKERHUB_IMG`. Create the public Docker Hub repository.
+2. Add secrets `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`, `RUNPOD_API_KEY` and variables `DOCKERHUB_REPO`, `DOCKERHUB_IMG`. Create the public Docker Hub repository.
 3. Push — GitHub Actions builds the image (model weights baked in) and pushes to Docker Hub.
 4. RunPod → Serverless → New Endpoint → Import from Docker Registry, image `docker.io/<user>/<img>@sha256:<digest>`:
    - GPU 24GB ×1, container disk **40GB** (torch + baked VoxCPM2 weights)
@@ -119,4 +119,4 @@ Getting a new version live means updating the digest on the endpoint — RunPod 
 - `seed` is applied locally because `voxcpm==2.0.3` exposes no seed parameter on `generate()`.
 - `voxcpm` is installed with `--no-deps`; only the packages the generation path actually imports are installed (see `builder/requirements.txt`). Torch is pinned to `2.5.1+cu124`.
 - Long text (>2000 chars) is rejected deliberately; split long scripts client-side and concatenate the wavs.
-- This is a private repo deployed to your own endpoint, so there is intentionally no `.runpod/tests.json`: a static test input cannot carry a fresh presigned PUT URL, so endpoint smoke tests go through `scripts/synthesize.py`.
+- This is a private repo deployed to your own endpoint. `.runpod/tests.json` is used by CI to test the built image on a temporary RunPod endpoint; it omits `output_upload_url` so the short test sentence comes back as inline base64. Production clients should always pass `output_upload_url`.

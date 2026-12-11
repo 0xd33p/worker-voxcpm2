@@ -1,0 +1,21 @@
+{
+  "tests": [
+    {
+      "name": "basic_test",
+      "input": {
+        "text": "Hello, this is a short test sentence.",
+        "cfg_value": 2.0,
+        "inference_timesteps": 10,
+        "seed": 42
+      },
+      "timeout": 300000
+    }
+  ],
+  "config": {
+    "gpuTypeId": "NVIDIA GeForce RTX 4090",
+    "gpuCount": 1,
+    "allowedCudaVersions": [
+      "12.4"
+    ]
+  }
+}

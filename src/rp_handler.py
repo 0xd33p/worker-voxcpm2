@@ -11,6 +11,8 @@ import predict
 from rp_schema import INPUT_VALIDATIONS, input_error
 
 
+MAX_INLINE_BASE64_BYTES = 8 * 1024 * 1024
+
 MODEL = predict.Predictor()
 MODEL.setup()
 
@@ -103,16 +105,30 @@ def run_voxcpm_job(job):
         temp_files.append(output_path)
         sf.write(output_path, wav, sample_rate)
 
-        with rp_debugger.LineTimer('upload_step'):
-            upload_wav(job_input["output_upload_url"], output_path)
-
-        return {
+        result = {
             "model": predict.MODEL_ID,
             "format": "wav",
             "sample_rate": sample_rate,
             "duration_sec": round(len(wav) / sample_rate, 3),
             "size_bytes": os.path.getsize(output_path),
         }
+
+        if job_input.get("output_upload_url"):
+            with rp_debugger.LineTimer('upload_step'):
+                upload_wav(job_input["output_upload_url"], output_path)
+            return result
+
+        with open(output_path, "rb") as wav_file:
+            encoded = base64.b64encode(wav_file.read()).decode("ascii")
+        if len(encoded) > MAX_INLINE_BASE64_BYTES:
+            return {
+                "error": (
+                    f"generated audio is {result['size_bytes']} bytes, too large to return inline; "
+                    "provide output_upload_url"
+                )
+            }
+        result["audio_base64"] = encoded
+        return result
     finally:
         with rp_debugger.LineTimer('cleanup_step'):
             for temp_file in temp_files:

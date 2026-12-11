@@ -273,15 +273,31 @@ def test_base64_reference_and_prompt_are_decoded_to_tempfiles(handler):
     assert fake_model.file_bytes["prompt_wav_path"] == prompt_bytes
 
 
-def test_missing_output_upload_url_fails_validation(handler):
+def test_missing_output_upload_url_returns_inline_base64(handler):
+    import base64
+
     rp_handler, fake_model, records = handler
     job = make_job()
     del job["input"]["output_upload_url"]
 
     result = rp_handler.run_voxcpm_job(job)
 
-    assert "output_upload_url is required" in str(result["error"])
-    assert fake_model.calls == []
+    assert result["audio_base64"] == base64.b64encode(b"fake-wav-bytes").decode()
+    assert result["format"] == "wav"
+    assert result["sample_rate"] == 48000
+    assert records["puts"] == []
+
+
+def test_oversized_inline_result_without_upload_url_is_an_error(handler, monkeypatch):
+    rp_handler, fake_model, records = handler
+    monkeypatch.setattr(rp_handler, "MAX_INLINE_BASE64_BYTES", 4)
+    job = make_job()
+    del job["input"]["output_upload_url"]
+
+    result = rp_handler.run_voxcpm_job(job)
+
+    assert "provide output_upload_url" in result["error"]
+    assert "audio_base64" not in result
     assert records["puts"] == []
 
 

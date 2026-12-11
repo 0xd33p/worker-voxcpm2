@@ -58,7 +58,7 @@ INPUT_VALIDATIONS = {
     },
     'output_upload_url': {
         'type': str,
-        'required': True,
+        'required': False,
         'default': None
     },
 }
