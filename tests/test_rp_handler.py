@@ -347,6 +347,20 @@ def test_invalid_base64_is_an_error_before_generation(handler):
     assert records["puts"] == []
 
 
+def test_rp_handler_as_main_starts_serverless(handler):
+    import runpy
+
+    rp_handler, fake_model, records = handler
+    started = []
+    sys.modules["runpod.serverless"].start = started.append
+
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "rp_handler.py")
+    runpy.run_path(path, run_name="__main__")
+
+    assert len(started) == 1
+    assert callable(started[0]["handler"])
+
+
 def test_upload_failure_propagates_and_still_cleans_up(handler):
     rp_handler, fake_model, records = handler
     records["fail_put"] = True

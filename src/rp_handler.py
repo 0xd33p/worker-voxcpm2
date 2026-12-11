@@ -3,6 +3,7 @@ import os
 import tempfile
 
 import requests
+import runpod
 import soundfile as sf
 from runpod.serverless.utils import download_files_from_urls, rp_cleanup, rp_debugger
 from runpod.serverless.utils.rp_validator import validate
@@ -137,3 +138,7 @@ def run_voxcpm_job(job):
                 except FileNotFoundError:
                     pass
             rp_cleanup.clean(['input_objects'])
+
+
+if __name__ == "__main__":
+    runpod.serverless.start({"handler": run_voxcpm_job})
