@@ -4,7 +4,7 @@
 
 ---
 
-Text-to-speech worker for RunPod based on [VoxCPM2](https://github.com/OpenBMB/VoxCPM) (`openbmb/VoxCPM2`, 2B params, ~8GB VRAM, 48kHz output, 30 languages including Vietnamese). It mirrors the layout of `worker-faster_whisper`: model weights are baked into the image at build time, a single model instance is loaded per worker, and input validation/cleanup follow the same patterns.
+Text-to-speech worker for RunPod based on [VoxCPM2](https://github.com/OpenBMB/VoxCPM) (`openbmb/VoxCPM2`, 2B params, ~8GB VRAM, 48kHz output, 30 languages including Vietnamese). Model weights are baked into the image at build time, a single model instance is loaded per worker, and input validation/cleanup follow the same patterns.
 
 Unlike transcription, the result here is a binary audio file, so it cannot travel inside the RunPod JSON response (10MB payload limit). The caller passes a presigned PUT URL (`output_upload_url`, e.g. Cloudflare R2) — the worker uploads the generated wav there and returns only metadata. **No storage keys ever enter the endpoint.**
 
@@ -115,7 +115,7 @@ uv run --no-project --with boto3 --with requests \
   python scripts/synthesize.py --text "Xin chào, đây là thử nghiệm." --seed 42 --output out.wav
 ```
 
-Getting a new version live means updating the digest on the endpoint — RunPod never pulls new code on its own. Reuse the R2 bucket from the whisper worker (`whisper-jobs`): uploads go to `uploads/`, results to `results/` (lifecycle: expire `results/` after 7 days).
+Getting a new version live means updating the digest on the endpoint — RunPod never pulls new code on its own. Reuse the shared R2 bucket (`whisper-jobs`): uploads go to `uploads/`, results to `results/` (lifecycle: expire `results/` after 7 days).
 
 ## Notes
 
