@@ -1,0 +1,11 @@
+{
+  "input": {
+    "text": "Xin chao, day la mot cau thu nghiem bang tieng Viet.",
+    "cfg_value": 2.0,
+    "inference_timesteps": 10,
+    "seed": 42,
+    "normalize": false,
+    "retry_badcase": true,
+    "output_upload_url": "REPLACE_WITH_PRESIGNED_PUT_URL_FOR_AUDIO_WAV"
+  }
+}

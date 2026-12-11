@@ -1,0 +1,17 @@
+--extra-index-url https://download.pytorch.org/whl/cu124
+runpod~=2.2.0
+torch==2.5.1+cu124
+torchaudio==2.5.1+cu124
+transformers==4.49.0
+einops>=0.8
+pydantic>=2
+safetensors
+tqdm
+huggingface_hub
+soundfile
+librosa
+wetext
+inflect
+regex
+requests
+numpy

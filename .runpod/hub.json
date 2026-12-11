@@ -1,0 +1,14 @@
+{
+  "title": "VoxCPM2",
+  "description": "Multilingual text-to-speech with voice design and voice cloning using the VoxCPM2 model. Audio output is uploaded to a client-provided presigned URL.",
+  "type": "serverless",
+  "category": "audio",
+  "iconUrl": "https://dummyimage.com/100x100/0066ff/fff&text=VX",
+  "config": {
+    "runsOn": "GPU",
+    "containerDiskInGb": 40,
+    "gpuIds": "ADA_24",
+    "gpuCount": 1,
+    "allowedCudaVersions": ["12.4"]
+  }
+}
