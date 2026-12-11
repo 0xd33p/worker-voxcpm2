@@ -1,5 +1,9 @@
 # VoxCPM2 — RunPod Serverless Worker
 
+[![Runpod](https://api.runpod.io/badge/0xd33p/worker-voxcpm2)](https://console.runpod.io/hub/listing/0xd33p/worker-voxcpm2)
+
+---
+
 Text-to-speech worker for RunPod based on [VoxCPM2](https://github.com/OpenBMB/VoxCPM) (`openbmb/VoxCPM2`, 2B params, ~8GB VRAM, 48kHz output, 30 languages including Vietnamese). It mirrors the layout of `worker-faster_whisper`: model weights are baked into the image at build time, a single model instance is loaded per worker, and input validation/cleanup follow the same patterns.
 
 Unlike transcription, the result here is a binary audio file, so it cannot travel inside the RunPod JSON response (10MB payload limit). The caller passes a presigned PUT URL (`output_upload_url`, e.g. Cloudflare R2) — the worker uploads the generated wav there and returns only metadata. **No storage keys ever enter the endpoint.**
