@@ -97,7 +97,7 @@ uv run --no-project --with boto3 --with requests \
 
 ## Deploy
 
-1. Create a public GitHub repo from this folder. Settings → Actions → General → allow Actions to create/approve pull requests.
+1. Create a private GitHub repo from this folder. Settings → Actions → General → allow Actions to create/approve pull requests.
 2. Add secrets `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN` and variables `DOCKERHUB_REPO`, `DOCKERHUB_IMG`. Create the public Docker Hub repository.
 3. Push — GitHub Actions builds the image (model weights baked in) and pushes to Docker Hub.
 4. RunPod → Serverless → New Endpoint → Import from Docker Registry, image `docker.io/<user>/<img>@sha256:<digest>`:
@@ -119,4 +119,4 @@ Getting a new version live means updating the digest on the endpoint — RunPod 
 - `seed` is applied locally because `voxcpm==2.0.3` exposes no seed parameter on `generate()`.
 - `voxcpm` is installed with `--no-deps`; only the packages the generation path actually imports are installed (see `builder/requirements.txt`). Torch is pinned to `2.5.1+cu124`.
 - Long text (>2000 chars) is rejected deliberately; split long scripts client-side and concatenate the wavs.
-- Hub listing (`.runpod/hub.json`) exists, but there is intentionally no `.runpod/tests.json`: Hub's static test input cannot carry a fresh presigned PUT URL, so endpoint smoke tests go through `scripts/synthesize.py`.
+- This is a private repo deployed to your own endpoint, so there is intentionally no `.runpod/tests.json`: a static test input cannot carry a fresh presigned PUT URL, so endpoint smoke tests go through `scripts/synthesize.py`.
