@@ -37,6 +37,8 @@ Output metadata:
 }
 ```
 
+How to call the endpoint (curl, job status, error handling, presigned URLs): see [docs/api.md](docs/api.md).
+
 ### Examples
 
 Plain TTS / voice design:
