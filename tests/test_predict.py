@@ -113,6 +113,31 @@ def test_load_model_wiring_and_lazy_load_once(monkeypatch):
     ]
 
 
+def test_setup_loads_model_eagerly_and_predict_reuses_it(monkeypatch):
+    calls = []
+
+    class FakeVoxCPM:
+        @classmethod
+        def from_pretrained(cls, model_id, **kwargs):
+            calls.append((model_id, kwargs))
+            return FakeModel()
+
+    fake_voxcpm = types.ModuleType("voxcpm")
+    fake_voxcpm.VoxCPM = FakeVoxCPM
+    monkeypatch.setitem(sys.modules, "voxcpm", fake_voxcpm)
+
+    predictor = Predictor()
+    predictor.setup()
+
+    assert predictor.model is not None
+    assert len(calls) == 1
+
+    predictor.setup()
+    predictor.predict(text="Xin chao.")
+
+    assert len(calls) == 1
+
+
 def test_seed_is_applied_to_torch_and_numpy(monkeypatch):
     applied = {}
 

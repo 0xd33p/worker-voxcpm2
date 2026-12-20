@@ -146,10 +146,17 @@ def handler(monkeypatch):
     for name in ["rp_handler", "predict", "rp_schema"]:
         sys.modules.pop(name, None)
 
+    # rp_handler calls MODEL.setup() at import, which loads the model eagerly.
+    fake_model = FakeVoxCPM()
+    fake_voxcpm = types.ModuleType("voxcpm")
+    fake_voxcpm.VoxCPM = types.SimpleNamespace(
+        from_pretrained=lambda *args, **kwargs: fake_model
+    )
+    monkeypatch.setitem(sys.modules, "voxcpm", fake_voxcpm)
+
     import rp_handler
 
-    fake_model = FakeVoxCPM()
-    rp_handler.MODEL.model = fake_model
+    assert rp_handler.MODEL.model is fake_model
     yield rp_handler, fake_model, records
     sys.modules.pop("rp_handler", None)
     for name, module in saved.items():

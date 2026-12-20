@@ -23,7 +23,11 @@ class Predictor:
         self.model_lock = threading.Lock()
 
     def setup(self):
-        pass
+        # Load at worker start so the weights are already on the GPU when the
+        # first job arrives (and captured by FlashBoot), not inside that job.
+        with self.model_lock:
+            if self.model is None:
+                self.model = self.load_model()
 
     def load_model(self):
         from voxcpm import VoxCPM
