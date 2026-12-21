@@ -149,12 +149,14 @@ Dùng `/run` rồi hỏi `/status`. `/runsync` giữ kết nối suốt thời g
 
 Endpoint đặt **không giữ worker thường trực** (active workers = 0) để không tốn tiền khi rảnh. Vì vậy job đầu tiên sau một khoảng nghỉ phải chờ worker khởi động và nạp model.
 
-| Giai đoạn | Đo được với v1.0.1 | Ghi chú |
-| --- | --- | --- |
-| Chờ worker (`delayTime`) | khoảng 20 giây | Bật máy GPU |
-| Chạy trong handler (`executionTime`) | khoảng 98 giây | Gồm nạp model, vì bản v1.0.1 nạp model trong job đầu |
+| Giai đoạn | v1.0.1 | v1.0.2, lần đầu sau khi đổi image | v1.0.2, chạy lại sau khi worker đã nghỉ |
+| --- | --- | --- | --- |
+| Chờ worker (`delayTime`) | khoảng 20 giây | khoảng 527 giây | khoảng 2,3 giây |
+| Chạy trong handler (`executionTime`) | khoảng 98 giây | khoảng 5,2 giây | khoảng 8,8 giây |
 
-Từ v1.0.2 model được nạp khi worker khởi động (`setup()`), nên phần nạp model chuyển sang giai đoạn khởi tạo thay vì bị tính vào thời gian chạy. Con số mới chưa được đo, cần chạy lại smoke test sau khi đổi image.
+Từ v1.0.2 model được nạp khi worker khởi động (`setup()`), nên không còn bị tính vào thời gian chạy của job đầu. Số đo là của câu ngắn (3 đến 4 giây âm thanh), chỉ mới đo mỗi cột một lần.
+
+Lần đầu sau khi đổi image rất chậm (khoảng 9 phút chờ), nhiều khả năng do máy phải tải image mới và nạp model, nhưng chưa xác nhận bằng log worker. Lần chạy lại sau khi worker đã nghỉ chỉ chờ khoảng 2,3 giây, với FlashBoot bật. Chưa đo trường hợp nghỉ rất lâu (hàng giờ), khi cache có thể không còn.
 
 Client nên đặt thời gian chờ tối thiểu vài phút. Endpoint đang giới hạn mỗi job chạy tối đa 600 giây.
 
