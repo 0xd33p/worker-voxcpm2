@@ -108,7 +108,7 @@ uv run --no-project --with boto3 --with requests \
 3. Push — GitHub Actions builds the image (model weights baked in) and pushes to Docker Hub.
 4. RunPod → Serverless → New Endpoint → Import from Docker Registry, image `docker.io/<user>/<img>@sha256:<digest>`:
    - GPU 24GB ×1, container disk **40GB** (torch + baked VoxCPM2 weights)
-   - Min workers `0`, max `3`, idle timeout `5`s, FlashBoot on, execution timeout `600000`ms
+   - Min workers `0`, max `1` (to keep costs down), idle timeout `5`s, FlashBoot on, execution timeout `600000`ms
    - No environment variables
 5. Put the endpoint ID in `.env` and run the smoke test:
 
